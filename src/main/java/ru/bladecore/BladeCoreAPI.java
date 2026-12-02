@@ -13,28 +13,19 @@ public final class BladeCoreAPI {
     }
 
     /**
-     * Проверяет лицензию для указанного плагина, используя ключ из plugins/BladeCore/config.yml.
-     * Если ключ неверный или не указан — выключает сервер.
+     * Проверяет, активирована ли лицензия BladeCore.
+     * Если лицензия не подтверждена — выключает сервер и возвращает false.
      */
     public static boolean verifyPlugin(Plugin plugin) {
         BladeCorePlugin core = BladeCorePlugin.getInstance();
         if (core == null || !core.isLicensed()) {
-            Bukkit.shutdown();
+            if (core != null) {
+                core.shutdownWithError("Плагин " + plugin.getName() + " не может работать без активной лицензии BladeCore!");
+            } else {
+                Bukkit.shutdown();
+            }
             return false;
         }
-
-        String key = core.getConfig().getString("license-key", "").trim();
-        if (key.isEmpty()) {
-            core.shutdownWithError("Лицензионный ключ не указан для плагина " + plugin.getName() + "!");
-            return false;
-        }
-
-        LicenseClient.VerifyResult result = LicenseClient.verify(plugin.getName(), key, Bukkit.getPort());
-        if (!result.valid()) {
-            core.shutdownWithError("Ошибка лицензии для " + plugin.getName() + ": " + result.message());
-            return false;
-        }
-
         return true;
     }
 }
