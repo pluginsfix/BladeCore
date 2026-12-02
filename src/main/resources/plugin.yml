@@ -1,0 +1,6 @@
+name: BladeCore
+version: '${project.version}'
+main: ru.bladecore.BladeCorePlugin
+api-version: '1.16'
+authors: [BladeCore]
+description: Core licensing system for paid plugins
